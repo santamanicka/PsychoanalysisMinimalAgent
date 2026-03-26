@@ -1,0 +1,504 @@
+While I was running the evolutions for longer trial sequences, I did some analysis of my best-so-far ctrnn (fitness=0.75).
+Here are a few things I noted. I am inclined to conclude from these findings that the sensory aliasing problem is NOT actually solved as claimed in the paper. I would like your valued comment on my preliminary findings and conclusions here. The write-up is a bit long here, but I would like to be pretty sure about what not messing up by taking the wrong direction which is where I need your guidance again. Thank you!
+
+The background, briefly - The n/w is evolved/tested with 60 trials each with a unique sequence of numbers are drawn from a uniform distribution. Each trial has a unique lower bound(Lc) and upper bound(Hc). Hc=Lc+29 always. Trial 1 has LC=1. Trial 60 has Lc=60. Trial c has Lc=c.
+
+Findings-
+1. I evolved a set of "tough" trials from a specific and the lowest range of values (1,30) for the ctrnn (best-so-far) in which the n/w performs the worst (chooses rank 1). I found that values with the least rank (rank 1) tend to cluster towards the trialing end of the sequence, regardless of the actual values. This is also the case when I manually found such trials as described in item 2 below.
+
+2. When I did a fitness test of the n/w, I recorded the value and its relative rank in the sequence of each trial. I ran 200 such simulations of 60 trials each (60 trials - as described in the paper). I filtered out the trials in which the n/w had chosen a value with rank 1. 
+  - In almost all of them (it could be 100%), the value with rank 1 was either towards the trailing end of the sequence or towards the head.
+  - When the rank 1 item was towards the trialing end, the trial was one of the first few of the 60. The range of values in these trials are chosen from the bottom end of the total range of all the values that could be chosen.
+  - When the rank 1 item was towards the head, the trial was one of the last few of the 60. The range of values in these trials are chosen from the top end of the total range of all the values that could be chosen.
+  - The frequency with which rank 1 item was towards the trialing end was more than the frequency of finding the same towards the head in all the simulations.
+
+3. When I did a fitness test of the n/w with 200*60 trials as above, BUT only with the highest range of values possible (lower bound=60, upper bound=89), I found that the mean fitness came down to 0.52. Most of the acceptance decisions (about 99%) were made as soon as the first item was seen, regardless of its relative rank.
+
+4. When I did a fitness test of the n/w with 200*60 trials as above, BUT only with the lowest range of values possible (lower bound=1, upper bound=30), I found that the mean fitness was a bit higher than 0.75.
+
+Therefore, I think that the sensory aliasing problem is not solved because-
+1. It looks like the n/w makes the decision based on the cumulative "push" it has experienced so far (the sum of values it has seen + the value presented at that time). Finding 2 suggests that the n/w tends to choose the top ranked item during the first few trials more frequently probably because these trials have numbers whose absolute value is quite low when compared to the total range the n/w has seen so far. Hence, the "push" is on an average sufficient when it sees the top ranked item, to accept it (finding 4).
+
+2. It makes quick decisions quite early in the later trials because the absolute values of items seen become larger and therefore, the push becomes big enough quite early (evident from finding 3). 
+
+3. From points 1 and 2, it seems like the decision could possibly be made solely on the basis of the absolute value of the item (the biggest values of the interval (1,89) have an upperhand) regardless of the relative rank of the item in a sequence.  
+
+4. The n/w "seems" to be choosing top ranked values because 
+  - In the first few trials, big values (absolute values) are chosen and they tend to have higher ranks
+  - In the later trials, still big values (absolute values) get chosen, but the rank could be anything and it averages to somewhere around 10 (the max rank is 20).
+  - Taking the average of the 2 averages above, will still push the net rank towards 20.
+
+4. More experimentation still has to be done to support my inferences. The complete implications of findings 1 and 2 could be explored at a greater depth.
+
+PLEASE NOTE that the data presented here matches quite well with the data depicted in the paper. I am only trying to make a different interpretation of them in order to take a different stand.
+
+============================================================================================================================
+
+Some directions to analysis:
+----------------------------
+This is my question -
+=====================
+Can it be the case that the n/w ONLY tends to accept the bigger of the numbers it has seen so far rather than generally tending to choose a number with the highest rank in any sequence? The below analyses will help answer the question. This will be the focus of my report.
+
+NEW QUESTIONS-
+==============
+1. What could be a simple strategy evolved by a CTRNN that performs fairly well in the dowry problem? Can different networks with the same mean performance evolve with different strategies?
+2. What would be the effect on the evolution of the strategies (behavior) of a CTRNN when evolved in a slightly different environment than the original one?
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+IMPORANT!! - I am running an evolutionary version of the original set up, but with a change: Check the activation of the o/p neuron ONLY at the end of the trial. Hope it does not make a big difference. 
+File = dowrythresh1.cpp on my PC. 
+
+Run 1: -- This version is quite enough especially because the mean fitness is comparable to the best n/w of the original category. Stop here!
+-----
+Max = 0.79
+Mean = 0.747
+Run 2: -- Mean fitness=0.59, ignore it.
+------
+running on my PC now.finished
+
+Run 3: with my new discovery to reduce the taurange to 2.8 and to increase the biasrange to 3.
+------
+10000 gens, running on my PC as of 6:31 pm 21/12. Jus started...
+
+Run 4: UNIX
+------
+gen fitness = 0.79!! - GOOD ONE. RUN THE GENERALISATION EXPERIMENT ON THIS. This n/w could also help answer the final report questions (esp the first one).
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+Original experiment - Range (1,89). Triallength=20, seq range=30, num of trials=60
+
+1. Split the range (1,89) into smaller sequences (trial length=10,seq range=15, num of trials=73). 
+File = dowrytri30.cpp on UNIX
+How do I want to do this? - ?? 
+evolves slower than the original experiment, why? difficult to generalise because of more varied trial sequences, may be. Therefore, not very useful in concluding anything about the bias towards higher valued items?
+
+Run 1 results:
+--------------
+Max fitness = 0.727
+Generalisation fitness = 0.59
+Parameters stored in unix bkupfiles as paramtri10R1.dat
+Run 2 results:
+--------------
+
+2. Range (1,89) into larger sequences. Triallength=40, seq range=50,num of trials=39. 
+File = dowrytri39.cpp on UNIX 
+How do I want to do this? - ??
+evolves faster than the original experiment, why? probably because it starts seeing "bigger" values soon, like it can still the value 50 in its very first trial when compared to the original set up where the n/w sees 50 only in trial 20. So what? Bigger values means longer trial exposure of the n/w and therefore more changes in the activation levels and therefore more probability to cross the threshold of 0.5?? Is this a good conclusion. To make my conclusion stronger, I need to monitor the activation level patterns.
+OR it could just be that generalisation becomes easier due to lesser number of different range of values (trials).
+Run 1 results:
+--------------
+Max fitness = 0.87
+Gen fitness = 0.829
+Parameters stored in unix bkupfiles as paramtri39R1.dat
+
+3. Bigger range, longer trials. Trial length=50, seq range=60, num of trials=100
+File = dowryseq100.cpp on my PC - evolves faster, why? Refer to the evolved params in parameters.txt
+-- Well, if my conclusion about the faster generalisation due to lesser number of trials is correct, evolution shud not be so fast in this case, as the number of trials is 100, more trials than in cases 1 and 2 above. So, is it due to the absolute values of the items, as proposed as one of the reasons in case 2?? To help justify it, case 8 results could probably help.
+
+4. Test the best evolved n/w so far with the highest range of values (60,89) and plot the frequency of selection of a value, against the position of the value in the sequence and the relative rank of the value. 
+This part would be very interesting!
+File = dowrysimfreq.cpp on my PC.
+Running on my PC as of 7:41 pm on 21/12. Finished
+
+5. If my conclusion about the n/w responding to the "bigger" values, I should not be able to evolve a good n/w which sees values only from a very small range. Say (1,20) only with 1 sequence split. Experiment with this - triallength=20, seq range=30, num of trials=60 but all trials pick values from the same range. TRY!!! - NOPE, not as expected. The max fitness is 0.99 so far!!! Probably coz the number of trials is too less. Try running it with more trials. 
+But when u test the best n/w, test with like 5000 trials and see how it works (The last experimentation part is yet TO BE DONE). -- WRONG ASSUMPTION?? The more accurate conclusion will that when the n/w sees sequences will larger numbers, it will fail to generalise to sequences with... ???
+
+6. Try evolving a n/w which can see 4 sequences only, each of length 10 and ranges (1,15), (31,45), (61,75) and (91,105). When testing the best n/w see if there is any bias towards any particular range. I would expect a bias towards the highest range. 
+File = dowrytri4.cpp on UNIX. Fitness test done by dowrysimtri4.cpp
+Parameters stored in unix bkupfiles as paramtri4R1.dat
+Running now, 1 version created so far. 2nd version over - check files on unix
+Preliminary results show that the bias does exist! With a n/w of mean fitness 0.61, it was tested individually 4 times each time with a specific range. Here are the results (range Vs. mean fitness for that range)
+Mean	--	0.61
+1,15	--	0.68
+31,45	--	0.67
+61,75	--	0.54
+91,105	--	0.549
+
+MORE EXPERIMENTATION -- Evolve a n/w with closer ranges - (1,15),(21,35),(41,55) and (61,75). I would expect to see the differences in individual fitness get closer to the average.
+File = dowry2tri4.cpp on UNIX
+Running now as of 7.27 pm on 20/12. finished.
+Mean	-- 	0.61
+1,15	--	0.70
+21,35	--	0.64
+41,55	--	0.58
+61,75	--	0.55
+
+ACTIVATION LEVEL GRAPHS COULD GIVE A BETTER INSIGHT!
+
+7. Test the best original n/w with 1 sequence containing all possible values from 1 to 89. Run it 1000 times. I would expect to see the mean fitness come down because its probably going to start accepting values, say greater than 60. ALSO - run this test on the networks evolved from experiments 1 and 2 above.
+-- TO BE DONE
+
+8. Will the individual range fitnesses be affected by the others during evolution? Record the average fitness per generation per range of values (that will be 60 different ranges). What do I expect?? The fitness of the lower ranges might be improved due to the effect of the higher ranges. How do I experiment it? Take the original set up, and add to the simulation module just 1 or 2 sequences from the more higher ranges like between 400 and 500 and then test the best evolved n/w with the original range of values i.e., (1,89)
+Another interesting piece!!!
+File = dowrypull1.cpp on UNIX -- BUT does not have the logic to record the fitness variation per sequence.
+Running now as of 19:27 on 20/12. finished.
+
+Results: - Parameters described in dowrysimpull2.cpp
+--------
+Mean overall fitness = 0.68 including the range (461,500).
+Mean fitness = 0.70 in the range (1,89) as opposed to 0.74 of the original best n/w
+Fitness in the range (60,89) = 0.55 as opposed to 0.52 with the original best n/w (mean fitness=0.74)
+Fitness in the range (1,29) = 0.80 as opposed to 0.75 with the original best n/w (mean fitness=0.74)
+Fitness in the range (30,59) = 0.57
+
+Now, THE NEW QUESTION WILL BE - What will be the effect if the last 10 trials were located in a much closer range, so that there is no difference in the number of extra trials from the one above?? This will help see the effect of absolute values seen by the n/w.
+File = dowrypull2.cpp on UNIX. Running now as of 9.35 pm on 20/12. finished.
+Initial version fitness not sufficient. Need something comparable to 0.68.
+2 more versions running on UNIX as of 11:51 pm 20/12. Just started...Finished
+
+Well, well, well...here are some intriguing results! -
+Mean overall fitness = 0.64 (comparable to the previous n/w)
+Fitness in the range (60,89) = 0.55
+Fitness in the range (1,29) is JUST 0.52
+Fitness in the range (30,59) = 0.83. 
+
+ANOTHER VERSION of dowrypull2 RUNNING ON UNIX AS OF 1:17 PM 21/12. Just started...finished
+BESIDES, files dowrypull3.cpp and dowrypull4.cpp are ALSO RUNNING on unix. They are the modified threshold versions of pull1 
+and pull2 respectively. Just started as of 1:33 pm 21/12.
+STATUS - dowrypull4 completed. Gen fit=0.74. Params recorded in parampull4.dat on unix.
+pull3 - started again due to low fitness. RUNNING on unix now as of 6:48 pm 21/12
+
+RESULTS of the original threshold version: - tested with dowrysimpull1B.cpp and dowrysimpull2B.cpp
+------------------------------------------
+Mean fitness = 0.74 including the range (461,500) -- CALL IT NETWORK FAT
+(1,89) = 0.78 as opposed to 0.79 of the original best n/w
+60,89) = 0.56 as opposed to 0.60 with the original best n/w (mean fitness=0.74) - pos 0
+(12,41) = 0.82 as opposed to 0.91 of B
+(1,29) = 0.86 as opposed to 0.53 with the original best n/w (mean fitness=0.74) - varying positions, intelligent decisions --  ACTIVATION LEVEL PLOTS NEEDED FOR THIS -- TO DO
+Fitness in the range (30,59) = 0.80. The original best n/w also has 0.80 fitness. -- > average position 1
+(470,499) = 0.52 - pos 0
+(460,489) = 0.52 - pos 0
+(465,494) = 0.52 - pos 0
+
+Mean fitness = 0.724 including the range (161,200) -- CALL IT NETWORK BOB (Bog o' bones)
+Mean fitness = 0.77 in the range (1,89) as opposed to 0.76 of the original best n/w
+Fitness in the range (60,89) = 0.70 as opposed to 0.60 with the original best n/w (mean fitness=0.74)
+Fitness in the range (1,29) = 0.52 as opposed to 0.55 with the original best n/w (mean fitness=0.74), pos 19 - pos 19
+Fitness in the range (30,59) = 0.78. The original best n/w also has 0.80 fitness. --> average position 5
+(170,199) = 0.54
+(160,189) = 0.42 -- average pos 1.5
+(165,194) = 0.46
+
+Original threshold best n/w fitness measure:
+(1,89) = 0.76
+(1,29) = 0.53
+(10,39) = 0.89 <-- Variety of acceptance positions, large SD (highly strategic?)
+(12,41) = 0.91 <-- The best performing range
+(30,59) = 0.80 <-- avg pos=4, but low SD (not strategic, just luck?). INTERESTING QUESTION - Can the average value at this acceptance position be the aspiration level of the n/w for the entire range?? Can such a value be used over other ranges?? If that is the case, and can be proven, then there you go, you've figured out the strategy!!
+(60,89) = 0.60
+
+
+INFERENCES:
+-----------
+-- Frequency of expressed preference of FAT is 100% though the choice at position 1 and 2 are about 32% and 18% respectively
+-- The higher non-overlapping ranges (Case 1) has increased the fitness of the lowest range and decreased that of the highest range of the original range (1,89).
+-- The lower non-overlapping ranges (Case 2) has decreased the fitness of the lowest range a bit and increased that of the highest range (also, a bit) of the original range (1,89).
+-- In both the cases, the performance of the intermediate range (30,59) had not changed a lot.
+-- Seems like the original best n/w has a fixed avg acceptance position for every range. But when the new range (460,500) was introduced, it started making some really intelligent decisions. The standard deviation from the average acceptance position was very high.
+-- The introduction of very widely seperated new range of values has introduced some interesting dynamics in the closely spaced ranges.
+
+ACTIVATION LEVEL GRAPHS COULD GIVE A BETTER INSIGHT!
+
+Here they are:
+--------------
+FAT: 
+----
+FAT performs exceptionally well in the range (1,29)
+TRIAL 4 - 13,18,24,2,27,4,11,28: 28 selected.
+-- Stored in the experiments folder as TRIAL 4 - FAT'S BEHAVIOR.fig
+
+-- Clear pushes the y-val from zero further up from the initial 0 to 0.018 (unlike the other networks A and B, where it is pushed down).
+-- At the start of 13, y-val immediately starts shooting up. At the end of 13, y-val=0.25
+-- then clear pushes it to 0.26
+-- At the start of 18, y-val states there for a bit (about 6 cycles (1.2 seonds), with very little change) and then starts shooting up. The rate of shoot-up is the same as that of 13. At the end of 18, y-val=0.41
+-- The clear now brings down the y-val to 0.40. 
+-- For 24, the n/w responds with a long dip for about 45 cycles (9 seconds) and then starts shooting up, again at the same rate as any other previous items and ends at 0.46
+-- Clear still brings down the y-val to 0.44 (much lower than before)
+-- For the item 2, there is a dip to 0.42
+-- The clear again lowers the y-val to 0.40 (by about the same amount as it did after seeing 24)
+-- For 27, there is a dip again, but this time not as long as even a smaller item i.e., 24. It lasts only for about 40 cycles (8 seconds) and then starts shooting up at the same rate as any other item. It ends at 0.48
+-- Clear brings it down by 0.02 to 0.46 (There seems to be no clear relationship between the clear dip and the last item presented)
+-- For 4, the dip duration is almost precisely twice as the item 2, but only half that of the item 27. It ends at 0.43
+-- Clear bring it down to 0.409 now.
+-- For 11, The dip duration is only a little shorter than that of 27 and again the rate of shoot-up looks almost the same as any other item. It ends at 0.41
+-- Clear brings the y-val down to 0.40
+-- For 28, the dip duration is shorter than all the other items but 2 and 4. As again, the rate of rise is the same and ends up crossing the 0.5 boundary.
+
+TRIAL 5 - 30,42,57,50,49: 57 selected
+-- Stored in the experiments folder as TRIAL 5 - FAT'S BEHAVIOR.fig
+
+-- The n/w starts non-linearly in these higher ranges i.e., after a while both the shoot-up starts becoming less steep
+-- The transition from the dip to the shoot-up is still sharp
+-- Also, the rate of shoot-up are no more parallel, especially because of the non-linearity
+
+Comparison between FAT and A on trial 4: -- WOW!!! THIS STUFF IS PRODIGIOUS!!!
+----------------------------------------
+The performance of A on this trial is saved as TRIAL 4 - A'S BEHAVIOR.fig
+
+-- Visually, the 2 figures look similar in the aspects of the dips and the shoot-ups. The major differences are:
+1. The dip duration in some of the intermediate items of the trial. 
+
+2. Still, the difference between the final y-values and the initial y-values are almost the same for all the items in both the figures.
+
+3. A big difference is in the behavior of the 'clear' component. In A, the clear pattern is always the same both quantitatively and qualitatively. Whereas, in B, the amount by which the clear varies the y-values and the direction in which it does it varies with the composition of the trial. This is probably due to the pressure on the consistency of the behavioral pattern (curves of the activation level graphs) regardless of the length of the duration of the external input. For instance, the value 400 can't follow the same curves of A (when it is presented with 89) because in that case, the n/w would have crossed 0.5 long before the item was completely exposed. It can't evolve that way because it then can't discriminate between the values in the 400 range. So, the response will be flattened out so that the shoot-up rate follows the same rate as that of other items but still manage to touch or just cross 0.5 ONLY at the end of the exposure of the item. This pressure would have in turn applied a similar pressure on the other ranges too and when it comes to the least range i.e., (1,29), the presure would be the greatest as the n/w has to respond the fastest for these values. Eventually, to overcome this pressure, evolution seems to have found a way to manipulate the 'clear' component of the n/w, so that if the n/w has to respond faster, all it has to do is move the starting y-val a little higher (of course depending the aspiration so far) so that the shoot-up can meet the 0.5 line more easily by following the same general rate of shoot-up. 
+
+4. SO, THIS COULD BE ONE OF THE REASONS WHY FAT MAKES BETTER DECISIONS IN (1,29) THAN A THOUGH THEY BOTH HAVE THE MEAN FITNESS IN (1,89) - Both A and FAT follow very similar patterns as far as the differences in the starting-destination y-values when presented with the same items are presented except for the 'clearing' module which has evolved only in the case of FAT and not A.
+
+BESIDES,  from other general experiments
+-- The values starting from 63 onwards get accepted starting from position 1 itself including values it has never seen like in the thousands.
+-- The y-values never go below zero.
+-- For values outside its world, it responds by accepting it. BUT, looking at the y-values, it behaves very much like B- grows beyond 0.5 and then starts dipping very slowly. For very large values like 1000, the dip becomes even more slow and actually starts stalling just like B which stalled even before it crossed B.
+
+INFERENCES:
+-----------
+-- The n/w always starts with a shoot-up as if ready to accept the first item if it is just big enough unlike A and B which rather react by not ready to any first item.
+-- It looks like the actual strategy making is made in the clear and the initial dip phases. The final shoot-up phase seems to be following a consistent pattern regardless of the item being presented. So, it acts as a more passive phase than the other two phases.
+-- The responses look more linear than the networks A and B.
+-- The shift from the initial dip to the shoot-up is quite sharp rather than the smooth transitions displayed by A and B.
+
+
+MORE EXPERIMENTATION:
+---------------------
+-- A good idea would be to take the best evolved n/w (patient threshold) and try to evolve (just this n/w) with the new range of values and record the evolution of the fitnesses of the individual ranges. This would help see the effect on the evolution from a specific n/w which was used for performance comparison earlier.
+
+TO BE DONE -- logic for fitness per generation. Manually insert the original best n/w into the initial population only in the desperate hope that a good n/w evolves.
+
+9. If I think sensory aliasing is not solved, then I shud try this experiment - Take the original best n/w, and test it in the following way:
+  - Show it just the value 30 starting from the first position. If it is not accepted, move it pos 2 and show 1 in pos 1. Repeat it until it is accepted in the first 20 positions. Fill the initial positions only with value 1. It is done to make the least "disturbance" before value 30 is presented, so that the probability that this buffer value is accepted is the least. The number 1 is ideal for this scenario.
+  - Do the same for the value 60.
+  NOTE: Values 30 and 60 are chosen because they could have both the lowest and the highest ranked items as seen by the n/w during its evolution. So, ideally, these values should be considered the "same" by the n/w because the actual worth of the values shud depend according to their relative ranks.
+
+  File = dowrysimhope.cpp on my PC
+  Results:
+  --------
+  - In the file dowrysimhopeLog - quite interesting results. Looks like the individual worth of the items do play an important role in the performance of the n/w rather than the presumed relative rank of the item.
+  - n/w seems to have figured out a decreasing order of the items it has seen so far (see the beautifl patterns of the acceptance position of the values in the top range. Low range values dont get accepted in the initial positions).
+  
+MORE EXPERIMENTATION:
+---------------------
+1. Do the above for the all the values with buffer values ranging from 1 to all the other numbers except the number under the focus.
+  2. Present numbers only within the range (1,20) in various orders and see if any numbers get accepted and at what positions.
+  
+  TO BE DONE -- Record the activation levels of the o/p neurons 
+  File 1 = dowrysimhope.cpp on unix (and my PC) - best n/w with the original threshold logic. Recorded values in dowrysimhope.dat
+  File 2 = dowrysimhopeB.cpp on unix (and my PC) - best n/w with the hasty threshold logic. Recorded values in dowrysimhopeB.dat
+  File 1 Results:
+  ---------------
+  - Values between 70 and 89 inc were presented with buffer value 1.
+  - Smaller values got accepted later in the trials whereas larger values got accepted earlier
+  - The activation levels follow a pattern. When the focus-number was presented, the y value crossed 0.5 when the starting value fixed by previous clearences and the buffer values was below a particular threshold. As the trials grow, the buffer values keep reducing the y value of the o/p neuron and once it goes below a particular value, it is able to spring up quickly. As noted, it acts like a spring, the greater u compress it, the greater it will rebound!
+  - The activation levels decreases for a bit (for the first 4 or 5 iterations of the presentation of a particular value) and then starts increasing gradually. But how long the decrease happens depends on the starting value.
+  
+  File 2 Results:
+  ---------------
+  - Values between 70 and 89 inc were presented with buffer value 1.
+  - All these values were accepted at position 0 itself (thoroughly hasty eh?!)
+  - Here the activation levels decrease and increase, same as File 1. But the decrease happens longer (about 1/4 th of the time of the presentation of the value and then starts increasing. The rate of increase here is obviously faster than the file 1 case.
+  
+	MORE EXPERIMENTATION - visualise the change in activation levels:
+-----------------------------------------------------------------
+- Record the rate of change of the activation levels should be done in the following cases:
+  File 1 (patient threshold):-
+  A. Values between 1,10,30,60,89 - With value-1 as prefixes
+  B. Values 30,50,60,70,89 - with 1 as prefix
+  Value 30, prefix val-1 --> chosen
+  Simulation done using file = dowrysimhope.cpp on unix
+  
+  NOTE: If the o/p neuron behaves the same way when focus-number is introduced and irrespective of the prefixed values, then it would be a good idea to assess the "worth" of an individual item by prefixing it with ones, so that the assessment can be uniform for all other items too.
+  
+  File 2 (hasty threshold) :-
+  A. Values between 1,10,30,60,89 - With value-1 as prefixes
+  B. Values 10,30,40,50,55 - with 1 as prefix...TO BE DONE --  VALUES FROM 50
+    Value 30, prefix val-1 --> NOT chosen
+  Simulation done using file = dowrysimhopeB.cpp on unix    
+
+PRELIMINARY OBSERVATIONS:
+-------------------------
+-- The n/w with patient threshold displayes more consistent patterns in the activation levels than the one with hasty threshold which displays very erratic patterns.
+
+The activation level of the o/p neuron
+-- Always starts from about -0.05
+-- Always starts by decreasing from the current value and then starts rising towards 0.5
+(A) Now, if the initial activation level was near 0.5 (it would mean that the n/w has seen values big enough to push the activation level towards 0.5), then
+-- the amount of decrease will be more
+-- the rate of increase past the decremental period is slower
+(B) If the initial activation level was further away from 0.5 (which should have been because of having seen relatively smaller values...remember that if the input is persistent longer, the activation level will only tend to rise. So, less final activation level means lesser pesistence of the input which in turn means smaller input values), then
+-- the amount of decrease will be less
+-- the rate of increase past the decremental period is faster
+
+-- for the value 1, the y value always ends up at a value lower than the initial value - never choose it.
+-- for the value 10, for different starting positions, the final y values are different, but still they are all directed towards 0.5
+-- from the value 30 onwards (or probably from a smaller number), whatever be the starting y values, all the final values cluster towards some value between 0.4 and 0.5 and this final value will grow more slowly towards 0.5 as the initial value grows. So, it tends to be more cautious before accepting the value 30 because the chance that 30 could have the highest rank in a trial is quite equal to the chances of it being of the lowest rank. 
+-- Consequently, the value 60 should also follow exactly the same trend as the value 30. It actually does when it comes to the rate of increase of the activation level. But, still when prefixed with 1's in a trial, the value 60 gets accepted at position 9 whereas the value doesn't get accepted in the first 20 positions. The reason is that though the activation levels follow the same pattern in both the cases, since the input is more persistent in the case of 60, at some point it crosses the 0.5 boundary and gets accepted.
+-- for the value 70, since its chances of high rank are much greater than that of low rank (the probability of it being of the lowest rank is 0), the final y values cluster a little bit closer to 0.5.
+-- for the highest value it could have ever seen, 89, the final y values are the closest to 0.5 and NOT exactly 0.5 (Has room for other numbers too??)
+
+Experiments folder notes: - More analysis of A with examples.
+-------------------------
+Trial 1: 52, 32, 47, 58: 58 selected
+Obervations:
+------------
+1. At the end of 52, the o/p y value was 0.475233 
+2. A the end of 32, it was 0.467282.
+3. Note the decrease in the y value. It suggests that the value 32 was considered quite unworthy.
+4. If you still look closely at the y-values figure, the curve initially dips and then rises. Since the starting y-value was set by the previous item, the next item could probably be considered equally worthy (NOT necessarily equal in the numerical value) when the curve crosses the initial value, i.e., if u draw a straight horizontal line parallel to the x-axis starting from the initial y-value, the point where it meets the curve is when it probably thinks that the current is at least equally worth the previous item. 
+
+Questions:
+----------
+1. Is the destination y-value fixed by the effect of the only the previous item or that of all the items seen so far? To answer this, the following 
+
+experiments will be conducted:
+10,52,32,47 - trial 2
+80,52,32,47 - trial 3
+Restuls:
+Trial 2:-
+At the end of 52, y-val = 0.481920
+At the end of 32, y-val = 0.470059
+diff=0.011861
+
+Trial 3:-
+At the end of 52, y-val = 0.492384
+At the end of 32, y-val = 0.474488		
+diff=0.017896
+
+Trial 4:-
+56,43,52,46,32,42,33,39 
+
+At the end of 46, y-val = 0.497656
+At the end of 32, y-val = 0.482932
+diff=0.014724
+
+-- You can see that in trial 3, the y-val is pushed a bit lower than it ended up in trial 2, probably because the value 32 is ranked lower than what is ranked in trial 2. 
+-- So, a good interpretation of this could be - Based on the values the n/w has seen so far (not just the last value), it implicitly gives a set of values the chance of getting selected. The values that are big enough to cross the initial y-val line have that chance. Others just dont as they will end up at a y-val lower than it started with. 
+-- This threshold line varies depending on the values it has seen so far. There doesn't seem to be a fixed aspiration value for a range. 
+Still, it does not express active preference for any item from the range (1,30). That could be because ???
+
+BESIDES (ON GENERALISATION),
+-- It accepts values from outside the range it has seen and it looks intuitive. BUT, looking at the activation levels, it only just manages to cross the the 0.5 border and after a while stales just like B. B exhibits the same behavior towards items it has not seen before, but only does not manage to cross the 0.5 border.
+
+Interpretations (patient threshold figures):
+--------------------------------------------
+-- The decremental period in B is less probably because it wants to give the input a better chance by starting to rise earlier and thus the longer the input persists, the better will be the chance for the neuron to fire, while still not shooting up too fast to make a hasty decision. Also, if the starting y value was way futher away from 0.5, it would only mean that it has seen very small values like 1 and 2 (of course repeatedly seeing such values is not possible in this set up) and therefore, it tends to shooet up faster just in case the value currently seen is a much bigger (and if that is the case, there is a very good chance that it might never sucjh values ever after).
+
+-- The decremental period in A is more probably because it does not want to hastily make a decision on a smaller value and in order to maximize the rank.
+
+-- Why does it always start by decreasing the y value? probably because it just does not want to risk crossing the 0.5 boundary line by starting to increase. Say the initital y value was 0.45 because it had seen "big" values and then say it is presented with the value 1. If the y value starts to increase, then there could be a good chance that it crosses the finishing line and thus ending up accepting the smallest it could have ever seen.
+
+-- Cognitive interpretation: When a value is presented, the n/w initially starts being pessimisitc (decrease in the y value), but it tends to maintain a balance in its "attitude" by not being pessimistic for too long if it was already pessimistic and by not being more pessimistic (higher decremental period) when it was already too optimistic (initial 
+activation level was closer to 0.5).
+
+10. Performance of the original n/ws on the unseen range of values. Possibility of performance match of these unseen ranges with a specific seen range (possibility of an implicit modulus).
+
+RESULTS:
+--------
+-- My best n/w does not behave as the one in the paper. It makes active preferences 100% of the time though the mean performance is bad because it makes its choice from the first 2 positions where the random rank of the items average to 50% of the max (0.52 to be precise).
+-- So what caused such a huge difference in the performances?? THE ANSWER is - the other best n/w behaves in the same way as described in the paper. More details below.
+
+INTERPRETATIONS OF THE ACTIVATION LEVEL GRAPHS OF A BETTER n/w WITH ORIG THRESHOLD (MEAN FIT = 0.79)
+-----------------------------------------------------------------------------------------------------
+Files used = dowrysim4.cpp, dowrysimhopeC.cpp, dowrysimhopeD.cpp (all on my PC)
+-- The n/w reacts with a great dip for the very first item. Even if the item is 89, it reacts with the great dip. In fact, the dip can continue for about 150 iterations continously which means that if the first item presented is 30, the n/w will still respond with a highly -ve value (about -0.13) whereas the other best n/w would be at about +0.1 at the end of 50 cycles. Even if the first item is 89 it ends up at about 0.05 as a total contrast to the other n/w. 
+
+To be elaborated: A=best n/w with mean fit 0.74. B-best n/w with mean fit 0.79
+-----------------
+-- dip variations as the initial y-value grows. A dips more as the starting point moves higher up. B dips either a bit less or no change in the dip. 
+-- A tends to be pessimistic (initially) as the starting point grows higher. This is the general trend for all the items. On the contrary, B tends to be the most pessimistic about the first few items and then mostly optimistic about the future items and express very little initial pessimism (very small initial dips)
+-- Mention about the vertical seperation of the lines (responses between items). A's is more closely spaced (because of the initial pessimism). B's is more widely spaced (except towards the end, when relatively smaller values were presented) because of the more optimism towards higher positions of the items in the sequence.
+-- n/w A knows the min and max of its world and when presented with an unseen value, it knows it is more than its max. B tries to generalise more within its world and does not know aliens.
+-- B's top range fitness spreads over more ranges than A
+-- B's great dip is a key factor in its generalisation. 
+-- Brief mention on the stalemate and the oscillation values of B
+-- A can never accept 1 as the first item (known min). B can just never accept any first item even if it is 89 (helps to generalise, BUT within the range).
+-- Behavior of the two n/ws on the same trial sequence - 89,43,50,46,32,42,33,39. Figures saved in the "experiments" folder under the names "Same trial-A's behavior" and "Same trial-B's behavior".
+
+THIS IS A WONDERFUL DISCOVERY!!!
+--------------------------------
+-- From B's behavior described above (point 2) about its pessimism towards the initial few items of the trial, it occurred to us if there was a minimum position in the trial below which the n/w would never choose an item. Experiments (using dowrysim4.cpp) show that it is in fact the case. 
+-- B's minimum acceptance position is 6 and the frequency of that is very low. Starting from position 7, the acceptance frequency becomes comparable. The number 7 happens to be very close to 37% of 20 (which is 7.4)!!! The n/w has evolved a strategy that closely matches at least in part (as far as the 37% cut-off is concerned)
+-- An evolution is running on UNIX to verify if such a strategy develops for a 50-item long sequence.
+Files = dowrytri50.cpp and dowrytri50B.cpp on UNIX. RUNNING as of 6:24 pm 24/12
+
+TO BE DONE AS SOON AS ENTER LAB:
+--------------------------------
+22/12
+-----
+-- Run dowry2tri4b.cpp. Code modified already. Just compile and run.
+-- Plot the rest of the activation level graphs and start recording interpretations. First focus on the effect of prefix values on the consistency of the patterns (in order to base some of the interpretations solely with prefix value 1).
+-- Test the n/w from dowrypull1 to see if it performs extremely well in any of the "unseen" ranges. Check it for the other n/w too.
+
+23/12
+-----
+-- Run dowrythresh1.cpp on unix too. UNIX run results available for versions - 1 (results copied in notes.txt on unix). 2nd version running as of 4:19 pm 23/12.
+-- Install Matlab
+-- Compare the push run results
+-- Plot activation levels for random trials, fill the rest of the columns of the file with zeros (max of the trial/TS)
+-- See if there is a consistent average of values presented until the position where an item gets accepted. The paper talks about aspiration levels of each range. Say, 25 for the first trial. Does it mean that as soon as the n/w sees a value of 25 or above, it accepts it? I would rather think that it also depends on the net "push" (the sum of the values?) of the items seen so far in the trial.
+These trials could serve as good examples:
+------------------------------------------
+Trial 19
+52 36 32 58 ;Rank = 20, Pos = 3
+Avg until acceptance = 44.500000
+Avg just before acceptance = 40.000000
+Trial 20
+51 56 53 55 ;Rank = 17, Pos = 3
+Avg until acceptance = 53.750000
+Avg just before acceptance = 53.333333
+
+The "aspirations" here are quite far apart in these decisions. The decision making seems to be heavily dependent on the values the n/w has seen so far in the trial. Especially if there is a big higher leap between two items, then the second item has a good chance to get selected (Case 1). In case 2, its consistent positive push.
+
+And why did it fall for this? Note that the avg until acceptance is less than the one jus before acceptance. The accepted value is quite "weak" when compared to the rest of the group.
+Trial 26
+56 43 52 46 32 42 33 39 ;Rank = 8, Pos = 7
+Avg until acceptance = 42.875000
+Avg just before acceptance = 43.428571
+NEED ACTIVATION LEVEL GRAPHS FOR THESE. -- TO BE DONE
+
+-- Make some solid inferences about the effect of sensory aliasing too.
+  
+PROJECT REPORT SKELETON:
+------------------------
+THE BIG QUESTIONS-
+==================
+1. What could be a simple strategy evolved by a CTRNN that performs fairly well in the dowry problem? Can different networks with the same mean performance evolve with different strategies?
+
+2. What would be the effect on the evolution of the strategies (behavior) of a CTRNN when evolved in a slightly different environment than the original one?
+
+Analysis is done on the following fronts in the hope that it will help answer the big questions:
+-----------------------------------------------------------------------------------------------
+1. Some details on the n/w evolved using 2 approaches - patient threshold and hasty threshold. Some performance data.
+
+2. Performance of both the n/w on individual ranges, comparison, inferences. When it comes to individual ranges, briefly mention about the effect of non-overlapping ranges (just to make a stronger connection between the components in the report). Probably, it could be a good idea to elaborate on 5,6 and 7 right after this rather than do it seperately, towards the end.
+
+3. Performance on the individual values - focus on the individual worth of items rather than relative worth of the items. Also, fly-by on the patterns found from the buffer value experiments. ALSO, focus on the concept of the aspiration level described in the paper. Present evidence for possible net effect of the values it has seen so far too.
+
+4. Support individual performance data with activation level changes graphs. Provide analogies of cognition to the decision making process of the ctrnn (a bit fanciful here, but could make a deeper sense!!). Focus on the general cognitive strategies evolved by the networks especially the similarity between the actual mathematical strategy and the one formed by B (dont make any choices in the first 37% of the positions).
+
+5. Effect of "extra" range of items on the performance of the evolved n/w on the original range of numbers (explain a bit of the pulling effect explained under the inference section of item 8 above). Possible effect of the pulling effect due to the "highness" of the extra ranges (Also, details of the evolved n/ws). FOCUS on the changes in performance of the individual ranges and therefore implications on the introduction of new dynamics due to new values that are much bigger than the majority of the other values seen so far. ALSO, report on the reasons why the networks perform better in a specific range (especially on the evolution of the 'clear' component).
+
+6. Effect of more and less trials (i.e., less and more sensory aliasing of the original problem range 1,89). Performance comparison, inferences - focus on sensory aliasing
+
+7. Effect of no-sensory aliasing. Details on the evolution of the 2 n/w with 4 non-overlapping ranges. Also, details on the effect of the seperation of the ranges on their individual performances. Some inferences out of the experiment as such as on the possible relations to the original problem. Also, any findings on bias towards a particular range of values, higher or lower.
+
+NOTE: Comparison data on all the above fronts with both patient and hasty threshold n/ws
+IMPORTANT - Mention somewhere in the report why Elio's parameters couldn't be used for performance comparison
+  
+Questions/thoughts at the end of the report:
+--------------------------------------------
+- Is there a possibility that different evolutionary pathways end up with different networks with the same mean performance but with totally different performances on the individual range of values or the individual values?
+- Can evolution create 2 totally different n/w like A and B described above but with the same mean fitness OR is it the case that when the mean fitness grows (means more generalisation across the individual ranges), it can only end up with a n/w like B?
+- Though B has more mean fitness than A, A seems to have more generalisation capabilities which in some ways is advantageous. Is the trade-off between the mean fitness and alien generalisation a theoretical constraint? Can't a n/w be evolved that has both the capabilities?
+- Can reverse evolution to analyse a network??
+- Could the strategy of B have evolved in a fashion similar to the actual (mathematical) recursive optimal strategies? How can the evolution of strategies be tracked? Using what methods?
+- Is it possible that the individual neurons have developed some kind of specialisation in their behavior and that the combination of the individual behaviors leads to an efficient final output?
+  
+FINALLY - TO BE DONE WHILE WRITING THE REPORT (AS ON 23/12)
+------------------------------------------------------------
+1. Cognitive analysis of BOB and comparison with the rest.
+2. Analysis of the 4-trial networks
+3. Waiting for the evolution of the 50-items long trial sequences and to see if a good n/w of this type evolves the 37% strategy too.
+4. Cognitive strategies, if any, by the hasty threshold networks.
+5. Take one example of a good trial for B, and watch the output patterns of the other neurons. If they follow a consistent pattern (not random-looking) like that of the o/p neuron, probably they contribute to some kind of a specific component of the final decision-making (specialisation??)
+
+  

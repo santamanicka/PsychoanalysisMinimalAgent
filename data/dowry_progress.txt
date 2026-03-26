@@ -1,0 +1,164 @@
+Notes:
+------
+1. Objective is to maximize the pay-off
+2. Higher values presented will have higher rank in the sequence.
+3. Each n/w should be tested on 60 different trials.
+4. Each sequence (trial) will have a different Lc and Hc. Hc is always = Lc+29. However, each sequence will have ONLY 20 integers and NOT 30.
+5. The sequence in which each trial is presented doesn't matter as the n/w will be reset before the start of each trial.
+	
+6. The n/w will be a 4-neuron ctrnn and fully connected.
+7. Only one neuron receives eI and one with an output.
+8. The o/p will be zero if y < 0.5 and 1, otherwise.
+9. Trial timestep size is 0.2.
+10. External Input is time-based.
+11. At the start of each trial (each n/w will face 60 trials), the n/w is reset --> All unit states should be set to 0 (question below).
+12. Between each presentation of each item, the n/w will be cleared (details clear).
+13. Evaluation function is clear.
+14. Population has 50 individuals.
+15. Each vector has 25 real numbers uniformly distributed in the range [0,1]
+16. Mutation operation is "creepy" with random addition of a number in the range [-0.2,+0.2] with P=0.2
+17. During evolution, vector components could not move outside [0,1]
+18. Recombination P=0.3
+19. Genotype-phenotype mapping:
+	Bias = [-2,2]
+	Weights = [-5,5]
+	gain = [1,7]
+	tau = [0,2.8] first, then [10^0,10^2.8]
+20. Linear-rank based selection with implicit elitism.
+21. The number of generations evoloved is 5000, as mentioned in the paper. If I use the microbial algorithm, and Ed's, the number of generations is still 5000. Refer to Inman's f/b on the first GA exercise.
+
+Implementation:
+---------------
+1. Creating 60 different trials:
+	- Create an array with the numbers in [Lc,Hc]
+	- Run a permutation logic on the array 60 times (which will make sure that the sequences are unique)
+	- the logic could be something like 8 queens, but the problem could be that the first 60 permutations would have a lot of substrings in perfectly increasing order
+	- else use random number generator and check for uniqueness by comparing it with other sequences (seems easier) -- DONE..takes about a minute to generate the 60 trials 100000 times.
+	- relative ranking logic - DONE
+
+2. Trial logic:
+	- n/w reset at the start -- simple, set all the 'y' values to zero.
+	- between each presentation, clear n/w (seperate method) and switch on eI for as long as the value in the input.
+
+3. Mutation logic is simpler than guassian
+4. Evaluation function is simple too.
+5. First use microbial algorithm and see how the n/w performs. If it is comparable to the best n/w presented in the paper, go ahead and use it. In the mean time, find details about the linear-rank with implicit elitism logic.
+
+6. The initialisation of SIGMOID array - take another look into it. NOTE: The logic seems to make sense. Its storing a whole range of sigmoid values in the range of x in (-50,50] as x in 1/(1+exp(-x)). x is the sum of y and b. In the actual code, b is in [-5,5], whereas in the dowry code it is in [-2,2]. The range of y would mostly be the same as it has just one more neuron than the original code.
+
+7. The binary threshold output logic should be tested in 2 ways - at any time during the presentation of a value, if the o/p is 1, stop right there; check the o/p only at the end of the presentation (this is how it is done in the paper).
+
+8. The logic for making sure that the vector components stay in [0,1] - take another look at it.
+
+9. Make sure that the comparison between the random number and the mutation prob happens in the way it is expected (floating point comparison).
+
+10. Storing the best network's parameters -- DO IT BEFORE TONIGHT'S RUN.
+
+Execution:
+----------
+1. The dowry code ran for 1:10 hrs to run 1000 generations.
+2. The code with 5000 generations started running at 16:14 and as of 19:22, it has spent 147:17 mins. It finally completed at 22:05.
+
+CORRECTIONS TO BE MADE TO THE CODE:
+-----------------------------------
+1. The tau range has to be changed to be in [10^-1, 10^1.8] -- still under question, wait until Elio sends a clear reply.
+
+2. The gain parameter should be taken inside the sigmoid function. TEST BOTH configurations and see what happens.
+
+3. I should probably run a simulation with the best n/w parameters presented in the paper.
+
+4. Should I use a different GA? Or run the same GA with more gens??
+
+5. Why is the simulation sometimes running so fast between generations?
+
+6. IS the binary threshold activation fedback to other neurons?? Or is only the y-value fedback?
+
+7. Should the fitness be calculated in every iteration for a n/w whose parameters have not changed? Or can they be stored in an array and accessed then?
+
+Some thoughts:
+--------------
+1. What is the rationale behind using a threshold of 0.5? Should it always be a constant? Would it make sense to have an "adaptive" threshold?
+2. What exactly happens to the y values when the n/w is "cleared"? -- experiment and see. In 2 seconds, it clearly does not significantly change the y values. It just continues the trend in the change of the activation values.
+3. Unlike what I had been thinking so far, the y values DO NOT necessary follow a increase/decrease pattern. It can change trend any time, even within the processing of a particular value. Thats good news or bad news??
+
+Parallels between task analysis for selective cognition and dowry problem:
+--------------------------------------------------------------------------
+1. Can the sequences be classified as difficult and easy ones?? 
+   -- If I can find a pattern of sequences or sub-sequences where the agent performs badly (selects lower than mean rank)
+   
+2. Can the trials be split into "sub-problems"?
+
+3. See if there is a problem in which the best n/w performs badly and on the same problem if another n/w performs well. If a pattern in the problem could be found, it can then be translated to activation levels pattern and thus the result be explained as to why an agent does not perform well. Besides, if there is a pattern in which the perform very well, then a similar explanation could be provided as to why the agent performs well. Using these, the n/w could be tested with a more generalised sequence (one which the agent has never seen before but employs the patterns discovered above. The values should probably be chosen from the range used in evolution) and thus test the conclusions of the analyses.
+
+Some directions to analysis:
+----------------------------
+This is my question -
+=====================
+Can it be the case that the n/w ONLY tends to accept the bigger of the numbers it has seen so far rather than generally tending to choose a number with the highest rank in any sequence? The below analyses will help answer the question. This will be the focus of my report.
+
+Original experiment - Range (1,89). Triallength=20, seq range=30, num of trials=60
+
+1. Split the range (1,89) into smaller sequences (trial length=10,seq range=15, num of trials=73). 
+File = dowrytri30.cpp on UNIX
+How do I want to do this? - ?? 
+evolves slower than the original experiment, why? difficult to generalise because of more varied trial sequences, may be. Therefore, not very useful in concluding anything about the bias towards higher valued items?
+
+Run 1 results:
+--------------
+Max fitness = 0.727
+Generalisation fitness = 0.59
+Parameters stored in unix bkupfiles as paramtri10R1.dat
+Run 2 results:
+--------------
+
+2. Range (1,89) into larger sequences. Triallength=40, seq range=50,num of trials=39. 
+File = dowrytri39.cpp on UNIX 
+How do I want to do this? - ??
+evolves faster than the original experiment, why? probably because it starts seeing "bigger" values soon, like it can still the value 50 in its very first trial when compared to the original set up where the n/w sees 50 only in trial 20. So what? Bigger values means longer trial exposure of the n/w and therefore more changes in the activation levels and therefore more probability to cross the threshold of 0.5?? Is this a good conclusion. To make my conclusion stronger, I need to monitor the activation level patterns.
+OR it could just be that generalisation becomes easier due to lesser number of different range of values (trials).
+Run 1 results:
+--------------
+Max fitness = 0.87
+Gen fitness = 0.829
+Parameters stored in unix bkupfiles as paramtri39R1.dat
+
+3. Bigger range, longer trials. Trial length=50, seq range=60, num of trials=100
+File = dowryseq100.cpp on my PC - evolves faster, why? Refer to the evolved params in parameters.txt
+-- Well, if my conclusion about the faster generalisation due to lesser number of trials is correct, evolution shud not be so fast in this case, as the number of trials is 100, more trials than in cases 1 and 2 above. So, is it due to the absolute values of the items, as proposed as one of the reasons in case 2?? To help justify it, case 8 results could probably help.
+
+4. Test the best evolved n/w so far with the highest range of values (60,89) and plot the frequency of selection of a value, against the position of the value in the sequence and the relative rank of the value. 
+-- TO BE DONE. This part would be very interesting!
+
+5. If my conclusion about the n/w responding to the "bigger" values, I should not be able to evolve a good n/w which sees values only from a very small range. Say (1,20) only with 1 sequence split. Experiment with this - triallength=20, seq range=30, num of trials=60 but all trials pick values from the same range. TRY!!! - NOPE, not as expected. The max fitness is 0.99 so far!!! Probably coz the number of trials is too less. Try running it with more trials. 
+But when u test the best n/w, test with like 5000 trials and see how it works (The last experimentation part is yet TO BE DONE). -- WRONG ASSUMPTION?? The more accurate conclusion will that when the n/w sees sequences will larger numbers, it will fail to generalise to sequences with... ???
+
+6. Try evolving a n/w which can see 3 sequences only, each of length 10 and ranges (1,15), (31,45), (61,75) and (91,105). When testing the best n/w see if there is any bias towards any particular range. I would expect a bias towards the highest range.
+-- TO BE DONE
+
+7. Test the best original n/w with 1 sequence containing all possible values from 1 to 89. Run it 1000 times. I would expect to see the mean fitness come down because its probably going to start accepting values, say greater than 60.
+-- TO BE DONE
+
+8. Will the individual range fitnesses be affected by the others during evolution? Record the average fitness per generation per range of values (that will be 60 different ranges). What do I expect?? The fitness of the lower ranges might be improved due to the effect of the higher ranges. How do I experiment it? Take the original set up, and add to the simulation module just 1 or 2 sequences from the more higher ranges like between 400 and 500 and then test the best evolved n/w with the original range of values i.e., (1,89)
+-- TO BE DONE. Another interesting piece!!!
+
+Questions:
+----------
+1. Resetting the n/w - Should all the 4 y values be set to 0, irrespective of what values they held earlier? What do you exactly mean by unit states...a state will y value 1?
+2. Did you make sure that the 60 trials were each different from each other?
+3. Did using Linear-rank based selection with implicit elitism specifically help you in some way?
+
+--- DONE --------
+
+4. The paper says that decay constants were first linearly coded in the range [0,2.8] and then exponentially mapped to [10^0,10^2.8]. Does it mean that the exponential range of values were the ones that were used in the state change equation always? Was the linear range ever used at all for the state change calculations?
+
+5. Please let me know if my understanding of the gain factor is correct - gain is a multiplicative factor of the external inout. Therefore, it makes sense to evolve just one gain value, that is the one that goes along with the sensory input. All other gain values can be maintained at a zero value and let evolution not touch it.
+
+MISC:
+------
+/home/s/sm/sm332/WindowsProfile/Desktop/Study/ALife/Autumn term project/Code
+
+
+
+void updPopRank(int popFitness[PSIZE], int popRank[PSIZE], int oldFit, int newFit, int pos);
+void fillRank(int popFitness[PSIZE], int popRank[PSIZE]);0
+int selectParent(int popRank[PSIZE]);
